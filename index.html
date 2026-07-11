@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPSS Tarih Otağı</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-beige: #f6f4ef;
+            --dark-teal: #194336;
+            --light-teal: #2a6351;
+            --gold: #c2a165;
+            --white: #ffffff;
+            --text-dark: #2d2d2d;
+            --border-light: #e8e5dc;
+        }
+
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-beige); color: var(--text-dark); margin: 0; padding: 0; display: flex; min-height: 100vh; box-sizing: border-box; }
+        .container { display: flex; flex-wrap: wrap; width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        .left-panel { flex: 1; min-width: 300px; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
+        .hero-text h4 { color: var(--light-teal); text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; margin-bottom: 10px; font-family: 'Montserrat', sans-serif; }
+        .hero-text h1 { font-family: 'Cinzel', serif; font-size: 4rem; color: var(--dark-teal); line-height: 1.1; margin: 0 0 20px 0; }
+        .hero-text p { color: #555; font-size: 1.1rem; line-height: 1.6; max-width: 400px; }
+        .admin-link { color: var(--gold); text-decoration: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-top: 40px; display: inline-block; transition: color 0.3s; }
+        .admin-link:hover { color: var(--dark-teal); }
+
+        .right-panel { flex: 1.5; min-width: 350px; background-color: var(--white); border-radius: 24px; padding: 40px; box-shadow: 0 20px 40px rgba(25, 67, 54, 0.05); display: flex; flex-direction: column; position: relative; }
+        .panel-header h2 { font-family: 'Cinzel', serif; color: var(--dark-teal); margin: 0 0 5px 0; font-size: 2rem; }
+        
+        .form-row { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+        .input-group { flex: 1; min-width: 200px; }
+        .input-group label { display: block; font-size: 0.85rem; color: #777; margin-bottom: 8px; font-weight: 600; }
+        
+        input, select, textarea { width: 100%; padding: 14px; border: 1px solid var(--border-light); border-radius: 12px; font-family: 'Montserrat', sans-serif; font-size: 1rem; background-color: #faf9f6; box-sizing: border-box; outline: none; transition: 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--gold); background-color: var(--white); }
+        
+        button { background-color: var(--dark-teal); color: var(--white); border: none; padding: 16px 24px; border-radius: 12px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; width: 100%; max-width: 300px; }
+        button:hover { background-color: var(--light-teal); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(42, 99, 81, 0.2); }
+        .btn-outline { background-color: transparent; color: var(--dark-teal); border: 2px solid var(--border-light); }
+        .btn-outline:hover { background-color: var(--bg-beige); border-color: var(--gold); }
+        .btn-secondary { background-color: var(--gold); color: var(--white); }
+        .btn-secondary:hover { background-color: #b08d55; }
+
+        /* Özlü Söz Tam Ekran */
+        #quote-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: var(--dark-teal); z-index: 1000; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; box-sizing: border-box; cursor: pointer; }
+        .quote-overlay-text { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold); max-width: 800px; line-height: 1.4; margin-bottom: 20px; }
+        .quote-overlay-author { color: var(--white); font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 1.2rem; margin-bottom: 50px; }
+        .quote-hint { color: var(--light-teal); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* Soru Tasarımı */
+        .question-box { display: none; animation: fadeIn 0.5s ease; }
+        .question-box.active { display: block; }
+        .q-number { color: var(--gold); font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.5rem; margin-right: 15px; vertical-align: top; }
+        .q-text { font-size: 1.1rem; font-weight: 500; line-height: 1.6; margin-bottom: 25px; display: inline-block; max-width: 90%; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { background-color: #faf9f6; color: var(--text-dark); border: 1px solid var(--border-light); text-align: left; padding: 16px; display: flex; align-items: center; max-width: 100%; }
+        .option-letter { background-color: var(--border-light); color: var(--dark-teal); width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 15px; font-size: 0.9rem; font-weight: 700; flex-shrink: 0; }
+        .option-btn:hover:not(:disabled) { background-color: var(--white); border-color: var(--gold); }
+        .correct { background-color: #edf7ed !important; border-color: #4caf50 !important; }
+        .wrong { background-color: #ffedea !important; border-color: #f44336 !important; }
+
+        /* Bilgi Kartları (Flashcards) Tasarımı */
+        .flashcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .flashcard { background-color: var(--bg-beige); border-left: 4px solid var(--gold); padding: 20px; border-radius: 12px; cursor: pointer; transition: 0.3s; height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; }
+        .flashcard:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .flashcard-inner { font-size: 1rem; font-weight: 600; color: var(--dark-teal); transition: 0.3s; padding: 10px; width: 100%; }
+        .flashcard.flipped .flashcard-inner { color: var(--text-dark); font-weight: 500; font-size: 0.95rem; }
+        .flashcard-hint { position: absolute; bottom: 10px; right: 15px; font-size: 0.7rem; color: #999; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .container { flex-direction: column; padding: 10px; } .hero-text h1 { font-size: 3rem; } .right-panel { padding: 25px; border-radius: 16px; } .options-grid, .flashcard-grid { grid-template-columns: 1fr; } .quote-overlay-text { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+
+    <div id="quote-overlay" onclick="beginQuiz()">
+        <div class="quote-overlay-text" id="quote-text">Yükleniyor...</div>
+        <div class="quote-overlay-author" id="quote-author"></div>
+        <div class="quote-hint">Teste başlamak için ekrana dokunun</div>
+    </div>
+
+    <div class="container" id="main-container">
+        <!-- Sol Taraf -->
+        <div class="left-panel">
+            <div class="hero-text">
+                <h4>Bugünün Çalışma Oturumu</h4>
+                <h1>Tarihi Ezberleme.<br>Bağlantı Kur.</h1>
+                <p>Odaklı testini tamamla veya kısa tekrar kartlarıyla bilgini taze tut.</p>
+            </div>
+            <a class="admin-link" onclick="askAdminPassword()">⚿ Lider Girişi</a>
+        </div>
+
+        <!-- Sağ Taraf -->
+        <div class="right-panel">
+            
+            <!-- Kurulum Ekranı -->
+            <div id="setup-screen" class="active">
+                <div class="panel-header" style="margin-bottom: 40px;">
+                    <p style="font-size: 0.85rem; color: #777; text-transform: uppercase; letter-spacing: 1.5px; margin:0 0 5px 0;">Hazırlık</p>
+                    <h2>Sınav Masanı Kur</h2>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Adınız Soyadınız</label>
+                        <input type="text" id="username" placeholder="Örn. Deniz Yalçın">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Test Seçimi (Karışık KPSS Tarih)</label>
+                        <select id="test-select">
+                            <option value="1">Karma Test 1</option>
+                            <option value="2">Karma Test 2</option>
+                            <option value="3">Karma Test 3</option>
+                            <option value="4">Karma Test 4</option>
+                            <option value="5">Karma Test 5</option>
+                            <option value="6">Karma Test 6</option>
+                            <option value="7">Karma Test 7</option>
+                            <option value="8">Karma Test 8</option>
+                            <option value="9">Karma Test 9</option>
+                            <option value="10">Karma Test 10</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button onclick="showQuoteOverlay()">Hazırım, Başla</button>
+                    <button class="btn-secondary" onclick="openFlashcards()">Bilgi Kartları (Tekrar Yap)</button>
+                </div>
+            </div>
+
+            <!-- Bilgi Kartları Ekranı -->
+            <div id="flashcards-screen" style="display: none;">
+                <div class="panel-header">
+                    <h2>Hızlı Tekrar Kartları</h2>
+                    <p style="color: #666; font-size: 0.9rem;">Cevabı görmek için karta tıkla.</p>
+                </div>
+                <div class="flashcard-grid" id="flashcards-container"></div>
+                <button class="btn-outline" style="margin-top: 30px;" onclick="location.reload()">Geri Dön</button>
+            </div>
+
+            <!-- Sınav Ekranı -->
+            <div id="quiz-screen" style="display: none;">
+                <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-light); padding-bottom: 15px; margin-bottom: 30px;">
+                    <h2 id="current-test-title" style="font-size: 1.5rem; margin: 0;">Test</h2>
+                    <span style="font-weight: 600; color: var(--gold);" id="score-tracker">0 / 5 Yanıtlandı</span>
+                </div>
+                <div id="question-container"></div>
+                <div style="margin-top: 40px; display: flex; justify-content: flex-end;">
+                    <button class="btn-outline" style="width: auto;" onclick="finishTest()">Testi Bitir</button>
+                </div>
+            </div>
+
+            <!-- Sonuç Ekranı -->
+            <div id="result-screen" style="display: none; text-align: center; padding-top: 20px;">
+                <h2 style="font-family: 'Cinzel', serif; font-size: 3rem; margin-bottom: 10px; color: var(--dark-teal);" id="final-score"></h2>
+                <div style="background: var(--bg-beige); padding: 25px; border-radius: 16px; text-align: left; margin-bottom: 30px;">
+                    <label style="display: block; font-size: 0.9rem; color: var(--dark-teal); margin-bottom: 10px; font-weight: 600;">Görüş veya Hata Bildir</label>
+                    <textarea id="comment-box" rows="3" placeholder="Sınav hakkında ne düşünüyorsun?"></textarea>
+                    <button onclick="submitComment()" style="width: 100%; margin-top: 15px;">Gönder</button>
+                </div>
+                <button class="btn-outline" onclick="location.reload()">Yeni Test Çöz</button>
+            </div>
+
+            <!-- Lider Ekranı -->
+            <div id="admin-screen" style="display: none;">
+                <div class="panel-header"><h2>Lider Paneli</h2></div>
+                <button onclick="location.reload()" style="margin-bottom: 20px;">Ana Sayfa</button>
+                
+                <h3 style="color: var(--dark-teal);">Çözülen Testler</h3>
+                <div id="admin-results" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px;"></div>
+
+                <!-- Yorumlar Bölümü Eklendi -->
+                <h3 style="color: var(--dark-teal);">Gelen Yorumlar</h3>
+                <div id="admin-comments" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const quotes = [
+        { text: "Başarı, küçük çabaların her gün tekrar edilmesidir.", author: "Robert Collier" },
+        { text: "Kader gayrete aşıktır.", author: "Anonim" },
+        { text: "Taşı delen suyun gücü değil, damlaların sürekliliğidir.", author: "Latin Atasözü" }
+    ];
+
+    // BİLGİ KARTLARI VERİTABANI
+    const flashcardsData = [
+        { front: "Sened-i İttifak (1808)", back: "II. Mahmut ile Ayanlar arasında imzalandı. Padişahın yetkileri ilk kez kısıtlandı." },
+        { front: "Tanzimat Fermanı (1839)", back: "Kanun üstünlüğü ilk kez kabul edildi. Müslim-Gayrimüslim eşitliği hedeflendi." },
+        { front: "Amiral Bristol Raporu", back: "Milli Mücadele'nin haklılığını kanıtlayan ilk uluslararası belgedir." },
+        { front: "Tekalif-i Milliye Emirleri", back: "Kütahya-Eskişehir Savaşları sonrası ordunun ihtiyaçlarını karşılamak için çıkarıldı." },
+        { front: "İlk Türk-İslam Devleti", back: "İtil (Volga) Bulgarlarıdır. Karahanlılar ise Orta Asya'daki ilk Türk-İslam devletidir." },
+        { front: "Uygurlar", back: "Yerleşik hayata geçen, matbaayı ve kağıdı kullanan ilk Türk devletidir." }
+    ];
+
+    // 10 TEST (50 SORU) VERİTABANI
+    const testVeritabani = {
+        "Karma Test 1": [
+            { q: "Tarihte bilinen ilk Türk devleti aşağıdakilerden hangisidir?", options: ["Göktürkler", "Uygurlar", "Asya Hun Devleti", "Avarlar"], answer: "Asya Hun Devleti" },
+            { q: "Osmanlı Devleti'nde ilk düzenli ordu (Yaya ve Müsellem) hangi padişah döneminde kurulmuştur?", options: ["Osman Bey", "Orhan Bey", "I. Murat", "I. Bayezid"], answer: "Orhan Bey" },
+            { q: "Mustafa Kemal Atatürk'ün 'Hattı müdafaa yoktur, sathı müdafaa vardır.' sözünü söylediği savaş hangisidir?", options: ["I. İnönü", "Büyük Taarruz", "Sakarya Meydan Muharebesi", "Çanakkale"], answer: "Sakarya Meydan Muharebesi" },
+            { q: "Misak-ı Milli nerede kabul edilmiştir?", options: ["Erzurum Kongresi", "Sivas Kongresi", "Son Osmanlı Mebusan Meclisi", "I. TBMM"], answer: "Son Osmanlı Mebusan Meclisi" },
+            { q: "Divan-ı Hümayun'u kaldıran ve yerine nazırlıkları (bakanlıkları) kuran Osmanlı padişahı kimdir?", options: ["II. Mahmut", "Abdülmecit", "III. Selim", "II. Abdülhamit"], answer: "II. Mahmut" }
+        ],
+        "Karma Test 2": [
+            { q: "Lozan Barış Antlaşması'nda çözülemeyen tek konu aşağıdakilerden hangisidir?", options: ["Kapitülasyonlar", "Boğazlar", "Musul (Irak Sınırı)", "Dış Borçlar"], answer: "Musul (Irak Sınırı)" },
+            { q: "Anadolu Selçuklu Devleti'ni yıkılış sürecine sokan savaş hangisidir?", options: ["Katvan", "Kösedağ", "Yassıçemen", "Malazgirt"], answer: "Kösedağ" },
+            { q: "Osmanlı'da geliri doğrudan padişah kızlarına ve annelerine ayrılan topraklara ne ad verilir?", options: ["Dirlik", "Vakıf", "Paşmaklık", "Yurtluk"], answer: "Paşmaklık" },
+            { q: "Türkiye Cumhuriyeti'nin ilk muhalefet partisi aşağıdakilerden hangisidir?", options: ["Cumhuriyet Halk Fırkası", "Terakkiperver Cumhuriyet Fırkası", "Serbest Cumhuriyet Fırkası", "Demokrat Parti"], answer: "Terakkiperver Cumhuriyet Fırkası" },
+            { q: "Yeni Türk Devleti'nin ilk anayasası hangisidir?", options: ["Kanun-i Esasi", "Teşkilat-ı Esasiye (1921)", "1924 Anayasası", "1961 Anayasası"], answer: "Teşkilat-ı Esasiye (1921)" }
+        ],
+        "Karma Test 3": [
+            { q: "Türklerin İslamiyet'e kitleler halinde geçmesini sağlayan savaş hangisidir?", options: ["Pasinler", "Dandanakan", "Talas", "Malazgirt"], answer: "Talas" },
+            { q: "Mısır'da kurulan ilk Türk-İslam devleti hangisidir?", options: ["Memlükler", "Eyyubiler", "Akşitler", "Tolunoğulları"], answer: "Tolunoğulları" },
+            { q: "Erzurum Kongresi'nin toplanmasında hangi cemiyet etkili olmuştur?", options: ["Kilikyalılar", "Doğu Anadolu Müdafaa-i Hukuk", "Milli Kongre", "Redd-i İlhak"], answer: "Doğu Anadolu Müdafaa-i Hukuk" },
+            { q: "Osmanlı Devleti'nde matbaayı getiren İbrahim Müteferrika hangi dönemde yaşamıştır?", options: ["Lale Devri", "Tanzimat Dönemi", "Meşrutiyet Dönemi", "Kuruluş Dönemi"], answer: "Lale Devri" },
+            { q: "Saltanatın kaldırılmasıyla siyasi yetkisi elinden alınan halife unvanını taşıyan son kişi kimdir?", options: ["Vahdettin", "Abdülmecit Efendi", "II. Abdülhamit", "V. Murat"], answer: "Abdülmecit Efendi" }
+        ],
+        "Karma Test 4": [
+            { q: "Osmanlı Devleti'nde ilk kağıt para (Kaime) hangi padişah döneminde basılmıştır?", options: ["II. Mahmut", "Abdülmecit", "Abdülaziz", "II. Abdülhamit"], answer: "Abdülmecit" },
+            { q: "Mondros Ateşkes Antlaşması'nı Osmanlı Devleti adına kim imzalamıştır?", options: ["Rauf Orbay", "İsmet İnönü", "Bekir Sami Bey", "Tevfik Paşa"], answer: "Rauf Orbay" },
+            { q: "Türk adının geçtiği ilk yazılı Türkçe metin hangisidir?", options: ["Yenisey Yazıtları", "Orhun Abideleri", "Kutadgu Bilig", "Divanü Lügati't-Türk"], answer: "Orhun Abideleri" },
+            { q: "Amasya Genelgesi'ni kaleme alan Mustafa Kemal'in yaveri kimdir?", options: ["Ali Fuat Cebesoy", "Cevat Abbas", "Kazım Karabekir", "Refet Bele"], answer: "Cevat Abbas" },
+            { q: "Balkan Savaşları sonucunda Osmanlı Devleti'nden ayrılan son Balkan ülkesi neresidir?", options: ["Yunanistan", "Bulgaristan", "Arnavutluk", "Sırbistan"], answer: "Arnavutluk" }
+        ],
+        "Karma Test 5": [
+            { q: "İslamiyet öncesi Türklerde mezarlara verilen isim nedir?", options: ["Kurgan", "Balbal", "Yuğ", "Uçmağ"], answer: "Kurgan" },
+            { q: "TBMM'yi tanıyan ilk Müslüman devlet hangisidir?", options: ["Sovyet Rusya", "Fransa", "Afganistan", "İran"], answer: "Afganistan" },
+            { q: "Osmanlı'da esnaf teşkilatına ne ad verilir?", options: ["Lonca", "Ahilik", "Menzil", "Mekkari"], answer: "Lonca" },
+            { q: "Medreselerin kapatılması ve eğitimin birleştirilmesi hangi kanun ile sağlanmıştır?", options: ["Teşkilat-ı Esasiye", "Tevhid-i Tedrisat", "Takrir-i Sukun", "Medeni Kanun"], answer: "Tevhid-i Tedrisat" },
+            { q: "Mustafa Kemal'in 'Ordular, ilk hedefiniz Akdeniz'dir. İleri!' emrini verdiği savaş hangisidir?", options: ["Sakarya", "I. İnönü", "Çanakkale", "Büyük Taarruz"], answer: "Büyük Taarruz" }
+        ],
+        "Karma Test 6": [
+            { q: "Osmanlı Devleti'nin Kuzey Afrika'da kaybettiği ilk toprak parçası neresidir?", options: ["Mısır", "Trablusgarp", "Cezayir", "Fas"], answer: "Cezayir" },
+            { q: "Mustafa Kemal'in tarih sahnesine ilk çıkışı hangi olayladır?", options: ["Trablusgarp Savaşı", "31 Mart Vakası", "Çanakkale Savaşı", "Balkan Savaşları"], answer: "31 Mart Vakası" },
+            { q: "İlk Türk İslam medresesi olan Semerkant Medresesi hangi devlet döneminde açılmıştır?", options: ["Karahanlılar", "Gazneliler", "Büyük Selçuklu", "Memlükler"], answer: "Karahanlılar" },
+            { q: "Avrupa'da kurulan ilk Türk devleti hangisidir?", options: ["Peçenekler", "Macarlar", "Avrupa Hun Devleti", "Avarlar"], answer: "Avrupa Hun Devleti" },
+            { q: "Hangi antlaşma ile Osmanlı Devleti fiilen sona ermiştir?", options: ["Mondros", "Sevr", "Mudanya", "Lozan"], answer: "Mondros" }
+        ],
+        "Karma Test 7": [
+            { q: "Divanü Lügati't-Türk kim tarafından yazılmıştır?", options: ["Yusuf Has Hacip", "Kaşgarlı Mahmut", "Ahmet Yesevi", "Edip Ahmet Yükneki"], answer: "Kaşgarlı Mahmut" },
+            { q: "Osmanlı Devleti'nde padişahın yetkilerini kısıtlayan ilk belge hangisidir?", options: ["Tanzimat Fermanı", "Islahat Fermanı", "Kanun-i Esasi", "Sened-i İttifak"], answer: "Sened-i İttifak" },
+            { q: "Kuvay-ı Milliye kavramı ilk kez hangi belgede geçmiştir?", options: ["Amasya Genelgesi", "Amiral Bristol Raporu", "Dr. Esat Işık Raporu", "Havza Genelgesi"], answer: "Dr. Esat Işık Raporu" },
+            { q: "Şeyh Said İsyanı hangi partinin kapatılmasına bahane olmuştur?", options: ["Serbest Cumhuriyet Fırkası", "Terakkiperver Cumhuriyet Fırkası", "Demokrat Parti", "İttihat ve Terakki"], answer: "Terakkiperver Cumhuriyet Fırkası" },
+            { q: "Mudanya Ateşkes Antlaşması'nda TBMM'yi kim temsil etmiştir?", options: ["İsmet İnönü", "Rauf Orbay", "Mustafa Kemal", "Kazım Karabekir"], answer: "İsmet İnönü" }
+        ],
+        "Karma Test 8": [
+            { q: "İslamiyet öncesi Türk devletlerinde kurultay üyelerine ne ad verilir?", options: ["Tigin", "Toygun", "Ayguci", "Yabgu"], answer: "Toygun" },
+            { q: "Osmanlı donanmasının Navarin'de yakılması hangi padişah dönemine denk gelir?", options: ["II. Mahmut", "Abdülmecit", "III. Selim", "II. Abdülhamit"], answer: "II. Mahmut" },
+            { q: "TBMM'nin imzaladığı ilk antlaşma hangisidir?", options: ["Moskova", "Ankara", "Gümrü", "Kars"], answer: "Gümrü" },
+            { q: "Kabotaj Kanunu hangi ilke ile doğrudan ilgilidir?", options: ["Cumhuriyetçilik", "Laiklik", "Milliyetçilik", "Halkçılık"], answer: "Milliyetçilik" },
+            { q: "Kutadgu Bilig adlı eserin kime sunulduğu bilinmektedir?", options: ["Uluğ Bey", "Gazneli Mahmut", "Tapgaç Buğra Han", "Sultan Alparslan"], answer: "Tapgaç Buğra Han" }
+        ],
+        "Karma Test 9": [
+            { q: "Mısır'daki Türk varlığına son veren devlet hangisidir?", options: ["Osmanlı Devleti", "İngiltere", "Fransa", "Rusya"], answer: "Osmanlı Devleti" },
+            { q: "Mustafa Kemal'in askerlik görevinden istifa ettiği yer neresidir?", options: ["Havza", "Amasya", "Erzurum", "Sivas"], answer: "Erzurum" },
+            { q: "Milli Mücadele döneminde Batı Cephesi hangi kongre ile oluşturulmuştur?", options: ["Erzurum", "Sivas", "Balıkesir-Alaşehir", "Pozantı"], answer: "Balıkesir-Alaşehir" },
+            { q: "Osmanlı'da tımar sisteminin bozulmasıyla ortaya çıkan ücretli askerlere ne denir?", options: ["Yeniçeri", "Sekban", "Levent", "Azap"], answer: "Sekban" },
+            { q: "Medeni Kanun'un kabulü ile aşağıdakilerden hangisi sağlanmamıştır?", options: ["Resmi nikah zorunluluğu", "Miras eşitliği", "Kadınlara siyasi haklar", "Tek eşlilik"], answer: "Kadınlara siyasi haklar" }
+        ],
+        "Karma Test 10": [
+            { q: "Osmanlı Devleti'nin ilk anayasası olan Kanun-i Esasi'yi hazırlayan komisyonun başkanı kimdir?", options: ["Mithat Paşa", "Mustafa Reşit Paşa", "Ahmet Cevdet Paşa", "Sait Halim Paşa"], answer: "Mithat Paşa" },
+            { q: "TBMM'yi tanıyan ilk Avrupa devleti hangisidir?", options: ["Fransa", "İngiltere", "Sovyet Rusya", "İtalya"], answer: "Sovyet Rusya" },
+            { q: "Atatürk döneminde çok partili hayata geçişin ikinci denemesi hangi partidir?", options: ["Terakkiperver C.F.", "Serbest Cumhuriyet Fırkası", "Demokrat Parti", "Milli Kalkınma Partisi"], answer: "Serbest Cumhuriyet Fırkası" },
+            { q: "Mecelle hangi devlet adamı tarafından hazırlanmıştır?", options: ["Mithat Paşa", "Ahmet Cevdet Paşa", "Fuad Paşa", "Ali Paşa"], answer: "Ahmet Cevdet Paşa" },
+            { q: "Temsil Heyeti'nin varlığı Osmanlı hükümeti tarafından ilk kez nerede tanınmıştır?", options: ["Amasya Görüşmeleri", "Sivas Kongresi", "Bilecik Görüşmeleri", "Erzurum Kongresi"], answer: "Amasya Görüşmeleri" }
+        ]
+    };
+
+    let correctCount = 0; let wrongCount = 0; let answeredCount = 0;
+    let userName = ""; let selectedTest = "";
+
+    function openFlashcards() {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('flashcards-screen').style.display = 'block';
+        
+        const container = document.getElementById('flashcards-container');
+        container.innerHTML = "";
+        flashcardsData.forEach(card => {
+            let div = document.createElement('div');
+            div.className = 'flashcard';
+            // Kartın dönme (flip) işlevi güncellendi
+            div.innerHTML = `<div class="flashcard-inner">${card.front}</div><span class="flashcard-hint">⟳ Çevir</span>`;
+            div.onclick = () => {
+                div.classList.toggle('flipped');
+                if (div.classList.contains('flipped')) {
+                    div.querySelector('.flashcard-inner').innerText = card.back;
+                } else {
+                    div.querySelector('.flashcard-inner').innerText = card.front;
+                }
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function showQuoteOverlay() {
+        userName = document.getElementById('username').value.trim();
+        if(!userName) { alert("Lütfen adınızı giriniz."); return; }
+        
+        let select = document.getElementById('test-select');
+        selectedTest = select.options[select.selectedIndex].text;
+        correctCount = 0; wrongCount = 0; answeredCount = 0;
+
+        const rq = quotes[Math.floor(Math.random() * quotes.length)];
+        document.getElementById('quote-text').innerText = `"${rq.text}"`;
+        document.getElementById('quote-author').innerText = `— ${rq.author}`;
+
+        document.getElementById('main-container').style.display = 'none';
+        document.getElementById('quote-overlay').style.display = 'flex';
+    }
+
+    function beginQuiz() {
+        document.getElementById('quote-overlay').style.display = 'none';
+        document.getElementById('main-container').style.display = 'flex';
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        document.getElementById('current-test-title').innerText = selectedTest;
+        
+        const qContainer = document.getElementById('question-container');
+        qContainer.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+        const questions = testVeritabani[selectedTest];
+
+        document.getElementById('score-tracker').innerText = `0 / 5 Yanıtlandı`;
+
+        questions.forEach((item, index) => {
+            let qDiv = document.createElement('div');
+            qDiv.className = 'question-box active'; 
+            qDiv.style.marginBottom = "40px";
+            qDiv.innerHTML = `
+                <div style="display:flex; margin-bottom: 20px;">
+                    <span class="q-number">0${index + 1}</span>
+                    <span class="q-text">${item.q}</span>
+                </div>
+                <div class="options-grid" id="opts-${index}"></div>`;
+            qContainer.appendChild(qDiv);
+            
+            let optsGrid = document.getElementById(`opts-${index}`);
+            item.options.forEach((opt, i) => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="option-letter">${letters[i]}</span> ${opt}`;
+                btn.onclick = () => checkAnswer(btn, opt, item.answer, optsGrid);
+                optsGrid.appendChild(btn);
+            });
+        });
+    }
+
+    function checkAnswer(btn, selected, correct, parentGrid) {
+        let buttons = parentGrid.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+        answeredCount++;
+        document.getElementById('score-tracker').innerText = `${answeredCount} / 5 Yanıtlandı`;
+
+        if(selected === correct) {
+            btn.classList.add('correct'); correctCount++;
+        } else {
+            btn.classList.add('wrong'); wrongCount++;
+            buttons.forEach(b => { if(b.innerText.includes(correct)) b.classList.add('correct'); });
+        }
+    }
+
+    function finishTest() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerHTML = `${correctCount} Doğru <br><span style="font-size:1.8rem; color:#f44336; font-family:'Montserrat', sans-serif;">${wrongCount} Yanlış</span>`;
+        
+        let data = { name: userName, test: selectedTest, correct: correctCount, wrong: wrongCount, date: new Date().toLocaleString() };
+        let results = JSON.parse(localStorage.getItem('kpssResults')) || [];
+        results.push(data);
+        localStorage.setItem('kpssResults', JSON.stringify(results));
+    }
+
+    // Yorum Gönderme İşlevi Eklendi
+    function submitComment() {
+        let text = document.getElementById('comment-box').value.trim();
+        if(!text) { alert("Lütfen bir yorum yazın."); return; }
+        
+        let comments = JSON.parse(localStorage.getItem('kpssComments')) || [];
+        comments.push({ text: text, date: new Date().toLocaleDateString() });
+        localStorage.setItem('kpssComments', JSON.stringify(comments));
+        
+        alert("Yorumunuz anonim olarak başarıyla gönderildi!");
+        document.getElementById('comment-box').value = ""; // Kutuyu temizle
+    }
+
+    function askAdminPassword() {
+        if(prompt("Şifre:") === "15461") {
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('admin-screen').style.display = 'block';
+            
+            // Sonuçları Çekme
+            let results = JSON.parse(localStorage.getItem('kpssResults')) || [];
+            document.getElementById('admin-results').innerHTML = results.length ? results.map(r => `<div style="background:#faf9f6; padding:10px; margin-bottom:10px; border-left:4px solid #c2a165;"><b>${r.name}</b> - ${r.test} <br> ${r.correct}D / ${r.wrong}Y</div>`).join('') : "Henüz çözülen test yok.";
+            
+            // Yorumları Çekme
+            let comments = JSON.parse(localStorage.getItem('kpssComments')) || [];
+            document.getElementById('admin-comments').innerHTML = comments.length ? comments.map(c => `<div style="background:#faf9f6; padding:10px; margin-bottom:10px; border-left:4px solid #194336;">${c.text} <br><small style="color:#777;">${c.date}</small></div>`).join('') : "Henüz gelen yorum yok.";
+            
+        } else alert("Hatalı Şifre!");
+    }
+</script>
+</body>
+</html>
